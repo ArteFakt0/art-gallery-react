@@ -27,17 +27,17 @@ export default function ArtworkPage() {
   const backTo = catalogPath(parseCatalogState(searchParams));
 
   const load = useCallback((signal: AbortSignal) => getArtwork(id, signal), [id]);
-  const { data, error, loading, retry } = useApi(load);
+  const { data: artwork, error, loading, retry } = useApi(load);
 
   useDocumentTitle(
-    data
-      ? `${data.data.title} — Віртуальна галерея мистецтва`
+    artwork
+      ? `${artwork.title} — Віртуальна галерея мистецтва`
       : 'Твір — Віртуальна галерея мистецтва',
   );
 
+  // Некоректний id у адресі (наприклад /artwork/abc) — це 404.
   if (!validId) return <NotFoundPage />;
 
-  const artwork = data?.data;
   const description = stripHtml(artwork?.description);
 
   return (
@@ -56,35 +56,32 @@ export default function ArtworkPage() {
             onRetry={retry}
           />
         )}
-        {artwork && data && (
+        {artwork && (
           <article className="artwork-meta" aria-labelledby="artwork-title">
             <figure className="artwork-hero">
               <ArtworkImage
+                key={artwork.id}
                 artwork={artwork}
-                iiifUrl={data.config.iiif_url}
-                width={1686}
                 placeholderText="Зображення недоступне"
               />
             </figure>
             <h1 id="artwork-title">{artwork.title}</h1>
-            <p>{getArtistName(artwork.artist_display)}</p>
+            <p>{getArtistName(artwork.artist)}</p>
             <dl>
-              <MetaRow term="Дата" value={artwork.date_display} />
-              <MetaRow term="Походження" value={artwork.place_of_origin} />
-              <MetaRow term="Матеріал" value={artwork.medium_display} />
-              <MetaRow term="Розмір" value={artwork.dimensions} />
-              <MetaRow term="Відділ" value={artwork.department_title} />
-              <MetaRow term="Тип" value={artwork.artwork_type_title} />
+              <MetaRow term="Дата" value={artwork.date} />
+              <MetaRow term="Культура" value={artwork.culture} />
+              <MetaRow term="Техніка" value={artwork.technique} />
+              <MetaRow term="Розмір" value={artwork.measurements} />
+              <MetaRow term="Відділ" value={artwork.department} />
+              <MetaRow term="Тип" value={artwork.type} />
             </dl>
-            <p>
-              <a
-                href={`https://www.artic.edu/artworks/${artwork.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Сторінка в музеї
-              </a>
-            </p>
+            {artwork.museumUrl && (
+              <p>
+                <a href={artwork.museumUrl} target="_blank" rel="noopener noreferrer">
+                  Сторінка в музеї
+                </a>
+              </p>
+            )}
             {description && <p>{description}</p>}
           </article>
         )}

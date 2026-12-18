@@ -3,7 +3,7 @@ export const ARTWORK_TYPES = [
   { value: 'Photograph', label: 'Фотографія' },
   { value: 'Sculpture', label: 'Скульптура' },
   { value: 'Print', label: 'Графіка' },
-  { value: 'Drawing and Watercolor', label: 'Рисунок і акварель' },
+  { value: 'Drawing', label: 'Рисунок' },
 ] as const;
 
 export type ArtworkType = (typeof ARTWORK_TYPES)[number]['value'];

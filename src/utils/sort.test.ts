@@ -6,9 +6,9 @@ function artwork(overrides: Partial<Artwork>): Artwork {
   return {
     id: 1,
     title: 'Untitled',
-    artist_display: 'Unknown',
-    date_display: '1900',
-    image_id: null,
+    artist: 'Unknown',
+    date: '1900',
+    imageUrl: null,
     ...overrides,
   };
 }
@@ -28,20 +28,20 @@ describe('sortArtworks', () => {
     artwork({
       id: 1,
       title: 'Water Lilies',
-      artist_display: 'Monet\n1840-1926',
-      date_display: '1906',
+      artist: 'Monet\n1840-1926',
+      date: '1906',
     }),
     artwork({
       id: 2,
       title: 'The Bedroom',
-      artist_display: 'Van Gogh (1853–1890)',
-      date_display: '1889',
+      artist: 'Van Gogh (1853–1890)',
+      date: '1889',
     }),
     artwork({
       id: 3,
       title: 'American Gothic',
-      artist_display: 'Grant Wood',
-      date_display: '1930',
+      artist: 'Grant Wood',
+      date: '1930',
     }),
   ];
 
@@ -63,6 +63,6 @@ describe('sortArtworks', () => {
 
   it('сортує за датою як за рядком', () => {
     const sorted = sortArtworks(items, 'date');
-    expect(sorted.map((item) => item.date_display)).toEqual(['1889', '1906', '1930']);
+    expect(sorted.map((item) => item.date)).toEqual(['1889', '1906', '1930']);
   });
 });

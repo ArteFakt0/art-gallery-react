@@ -1,40 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import { buildListUrl, getImageUrl } from './artworks';
+import { buildListUrl, toArtwork } from './artworks';
 
-describe('getImageUrl', () => {
-  it('будує IIIF URL потрібної ширини', () => {
-    expect(getImageUrl('https://www.artic.edu/iiif/2', 'abc-123', 400)).toBe(
-      'https://www.artic.edu/iiif/2/abc-123/full/400,/0/default.jpg',
+describe('buildListUrl', () => {
+  it('кодує пошук, фільтри та зсув у параметри', () => {
+    const url = new URL(
+      buildListUrl({ query: 'monet', page: 3, limit: 12, type: 'Painting', hasImage: true }),
     );
+
+    expect(url.origin + url.pathname).toBe('https://openaccess-api.clevelandart.org/api/artworks');
+    expect(url.searchParams.get('q')).toBe('monet');
+    expect(url.searchParams.get('type')).toBe('Painting');
+    expect(url.searchParams.get('has_image')).toBe('1');
+    expect(url.searchParams.get('limit')).toBe('12');
+    expect(url.searchParams.get('skip')).toBe('24');
   });
 
-  it('прибирає слеш і підставляє базовий IIIF', () => {
-    expect(getImageUrl('https://www.artic.edu/iiif/2/', 'id')).toBe(
-      'https://www.artic.edu/iiif/2/id/full/843,/0/default.jpg',
-    );
-    expect(getImageUrl(undefined, 'id', 100)).toBe(
-      'https://www.artic.edu/iiif/2/id/full/100,/0/default.jpg',
-    );
+  it('не додає порожні фільтри', () => {
+    const url = new URL(buildListUrl());
+
+    expect(url.searchParams.has('q')).toBe(false);
+    expect(url.searchParams.has('type')).toBe(false);
+    expect(url.searchParams.has('has_image')).toBe(false);
+    expect(url.searchParams.get('skip')).toBe('0');
   });
 });
 
-describe('buildListUrl', () => {
-  it('кодує пошук і фільтри в params', () => {
-    const url = new URL(
-      buildListUrl({ query: 'monet', page: 2, type: 'Painting', hasImage: true }),
-    );
-    const payload = JSON.parse(url.searchParams.get('params') ?? '{}') as {
-      q: string;
-      page: number;
-      query: { bool: { must: object[] } };
-    };
+describe('toArtwork', () => {
+  it('перетворює відповідь API у наш тип', () => {
+    expect(
+      toArtwork({
+        id: 1,
+        title: 'Water Lilies',
+        creation_date: '1906',
+        creators: [{ description: 'Claude Monet (French, 1840–1926)' }],
+        images: { web: { url: 'https://example.org/1.jpg' } },
+        culture: ['France', 'Paris'],
+        url: 'https://clevelandart.org/art/1',
+      }),
+    ).toMatchObject({
+      id: 1,
+      title: 'Water Lilies',
+      artist: 'Claude Monet (French, 1840–1926)',
+      date: '1906',
+      imageUrl: 'https://example.org/1.jpg',
+      culture: 'France, Paris',
+      museumUrl: 'https://clevelandart.org/art/1',
+    });
+  });
 
-    expect(url.origin + url.pathname).toBe('https://api.artic.edu/api/v1/artworks/search');
-    expect(payload.q).toBe('monet');
-    expect(payload.page).toBe(2);
-    expect(payload.query.bool.must).toEqual([
-      { term: { 'artwork_type_title.keyword': 'Painting' } },
-      { exists: { field: 'image_id' } },
-    ]);
+  it('підставляє null, якщо даних немає', () => {
+    expect(toArtwork({ id: 2, title: 'Untitled' })).toMatchObject({
+      artist: null,
+      date: null,
+      imageUrl: null,
+      culture: null,
+    });
   });
 });

@@ -6,20 +6,19 @@ import ArtworkImage from './ArtworkImage';
 
 interface ArtworkCardProps {
   artwork: Artwork;
-  iiifUrl: string;
   catalogState?: CatalogState;
 }
 
-export default function ArtworkCard({ artwork, iiifUrl, catalogState }: ArtworkCardProps) {
+export default function ArtworkCard({ artwork, catalogState }: ArtworkCardProps) {
   return (
     <article className="artwork-card">
-      <ArtworkImage artwork={artwork} iiifUrl={iiifUrl} lazy />
+      <ArtworkImage artwork={artwork} lazy />
       <div className="artwork-card__body">
         <h3>
           <Link to={artworkPath(artwork.id, catalogState)}>{artwork.title}</Link>
         </h3>
-        <p>{getArtistName(artwork.artist_display)}</p>
-        <p className="artwork-card__date">{artwork.date_display ?? ''}</p>
+        <p>{getArtistName(artwork.artist)}</p>
+        <p className="artwork-card__date">{artwork.date ?? ''}</p>
       </div>
     </article>
   );

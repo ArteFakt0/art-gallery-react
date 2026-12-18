@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { getAltText, getArtistName } from './artwork';
 
 describe('getArtistName', () => {
-  it('бере перший рядок і відкидає роки в дужках', () => {
+  it('бере перший рядок і відкидає дужки', () => {
     expect(getArtistName('Vincent van Gogh\nDutch, 1853-1890')).toBe('Vincent van Gogh');
-    expect(getArtistName('Claude Monet (1840-1926)')).toBe('Claude Monet');
+    expect(getArtistName('Claude Monet (French, 1840–1926)')).toBe('Claude Monet');
   });
 
   it('повертає запасний текст, якщо автора немає', () => {
@@ -13,28 +13,9 @@ describe('getArtistName', () => {
 });
 
 describe('getAltText', () => {
-  it('надає перевагу alt з thumbnail', () => {
+  it('використовує назву твору', () => {
     expect(
-      getAltText({
-        id: 1,
-        title: 'Water Lilies',
-        artist_display: null,
-        date_display: null,
-        image_id: 'abc',
-        thumbnail: { alt_text: 'Painting of a pond' },
-      }),
-    ).toBe('Painting of a pond');
-  });
-
-  it('підставляє назву, якщо alt немає', () => {
-    expect(
-      getAltText({
-        id: 1,
-        title: 'Water Lilies',
-        artist_display: null,
-        date_display: null,
-        image_id: null,
-      }),
+      getAltText({ id: 1, title: 'Water Lilies', artist: null, date: null, imageUrl: null }),
     ).toBe('Water Lilies');
   });
 });

@@ -9,8 +9,8 @@ export function isSortKey(value: string | null): value is SortKey {
 
 export function sortArtworks(items: Artwork[], key: SortKey): Artwork[] {
   const valueOf = (artwork: Artwork): string => {
-    if (key === 'artist') return getArtistName(artwork.artist_display);
-    if (key === 'date') return artwork.date_display ?? '';
+    if (key === 'artist') return getArtistName(artwork.artist);
+    if (key === 'date') return artwork.date ?? '';
     return artwork.title;
   };
 

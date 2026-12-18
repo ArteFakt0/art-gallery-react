@@ -13,11 +13,13 @@ import { isSortKey, sortArtworks } from '../utils/sort';
 export default function CatalogPage() {
   useDocumentTitle('Каталог — Віртуальна галерея мистецтва');
 
+  // Єдине джерело правди для каталогу — адресний рядок.
   const [searchParams, setSearchParams] = useSearchParams();
   const state = parseCatalogState(searchParams);
   const { query, page, sort, type, hasImage } = state;
 
   function update(overrides: Partial<CatalogState>) {
+    // Будь-яка зміна фільтрів скидає пагінацію на першу сторінку.
     setSearchParams(catalogSearch({ ...state, page: 1, ...overrides }));
   }
 
@@ -38,14 +40,14 @@ export default function CatalogPage() {
   const { data, error, loading, retry } = useApi(load);
 
   // Сортуємо лише поточну сторінку; sort не впливає на запит до API.
-  const artworks = useMemo(() => (data ? sortArtworks(data.data, sort) : []), [data, sort]);
+  const artworks = useMemo(() => (data ? sortArtworks(data.items, sort) : []), [data, sort]);
 
   return (
     <>
       <section className="page-head" aria-labelledby="catalog-title">
         <h1 id="catalog-title">Каталог творів</h1>
         <p>Шукайте роботи за назвою чи автором, фільтруйте за типом і відкривайте деталі.</p>
-        {}
+        {/* key перестворює форму, коли запит у URL змінився (наприклад, кнопкою «Назад») */}
         <SearchForm
           key={query}
           initialQuery={query}
@@ -102,8 +104,8 @@ export default function CatalogPage() {
         <p className="results-meta">
           {data &&
             (query
-              ? `Знайдено ${data.pagination.total.toLocaleString('uk-UA')} творів за запитом «${query}».`
-              : `У добірці ${data.pagination.total.toLocaleString('uk-UA')} творів.`)}
+              ? `Знайдено ${data.total.toLocaleString('uk-UA')} творів за запитом «${query}».`
+              : `У добірці ${data.total.toLocaleString('uk-UA')} творів.`)}
         </p>
 
         <div className="artwork-grid" aria-live="polite" aria-busy={loading}>
@@ -119,22 +121,11 @@ export default function CatalogPage() {
           )}
           {data &&
             artworks.map((artwork) => (
-              <ArtworkCard
-                key={artwork.id}
-                artwork={artwork}
-                iiifUrl={data.config.iiif_url}
-                catalogState={state}
-              />
+              <ArtworkCard key={artwork.id} artwork={artwork} catalogState={state} />
             ))}
         </div>
 
-        {data && (
-          <Pagination
-            current={data.pagination.current_page}
-            total={data.pagination.total_pages}
-            state={state}
-          />
-        )}
+        {data && <Pagination current={data.page} total={data.totalPages} state={state} />}
       </section>
     </>
   );

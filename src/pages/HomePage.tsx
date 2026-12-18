@@ -13,7 +13,7 @@ export default function HomePage() {
 
   const load = useCallback(
     (signal: AbortSignal) =>
-      listArtworks({ query: 'impressionism', page: 1, limit: 8, hasImage: true }, signal),
+      listArtworks({ query: 'monet', page: 1, limit: 8, hasImage: true }, signal),
     [],
   );
   const { data, error, loading, retry } = useApi(load);
@@ -23,7 +23,7 @@ export default function HomePage() {
       <section className="hero" aria-labelledby="hero-title">
         <h1 id="hero-title">Віртуальна галерея мистецтва</h1>
         <p>
-          Досліджуйте колекцію Art Institute of Chicago: картини, скульптури та фотографії з усього
+          Досліджуйте колекцію Cleveland Museum of Art: картини, скульптури та фотографії з усього
           світу.
         </p>
         <SearchForm
@@ -43,9 +43,9 @@ export default function HomePage() {
               onRetry={retry}
             />
           )}
-          {data && data.data.length === 0 && <Message>Творів не знайдено.</Message>}
-          {data?.data.map((artwork) => (
-            <ArtworkCard key={artwork.id} artwork={artwork} iiifUrl={data.config.iiif_url} />
+          {data && data.items.length === 0 && <Message>Творів не знайдено.</Message>}
+          {data?.items.map((artwork) => (
+            <ArtworkCard key={artwork.id} artwork={artwork} />
           ))}
         </div>
       </section>
