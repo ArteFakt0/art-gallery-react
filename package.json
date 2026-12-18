@@ -16,13 +16,24 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@types/node": "^26.6.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
     "jsdom": "^27.0.1",
     "prettier": "^3.6.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.46.2",
     "vite": "^8.3.0",
     "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
   }
 }
