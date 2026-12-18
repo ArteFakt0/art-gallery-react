@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { artworkUrl, catalogUrl, parseCatalogState } from './catalog';
+import { artworkPath, catalogPath, parseCatalogState } from './catalog';
+
+const full = {
+  query: 'cats',
+  page: 2,
+  sort: 'date',
+  type: 'Photograph',
+  hasImage: true,
+} as const;
 
 describe('parseCatalogState', () => {
   it('читає валідні параметри з URL', () => {
-    expect(parseCatalogState('?q=Monet&page=3&sort=artist&type=Painting&hasImage=1')).toEqual({
+    const params = new URLSearchParams('q=Monet&page=3&sort=artist&type=Painting&hasImage=1');
+    expect(parseCatalogState(params)).toEqual({
       query: 'Monet',
       page: 3,
       sort: 'artist',
@@ -13,7 +22,8 @@ describe('parseCatalogState', () => {
   });
 
   it('відкидає некоректні значення', () => {
-    expect(parseCatalogState('page=-2&sort=color&type=Cars&hasImage=yes')).toEqual({
+    const params = new URLSearchParams('page=-2&sort=color&type=Cars&hasImage=yes');
+    expect(parseCatalogState(params)).toEqual({
       query: '',
       page: 1,
       sort: 'title',
@@ -23,50 +33,26 @@ describe('parseCatalogState', () => {
   });
 });
 
-describe('catalogUrl', () => {
+describe('catalogPath', () => {
   it('не додає параметри за замовчуванням', () => {
-    expect(catalogUrl({ query: '', page: 1, sort: 'title', type: '', hasImage: false })).toBe(
-      'catalog.html',
+    expect(catalogPath({ query: '', page: 1, sort: 'title', type: '', hasImage: false })).toBe(
+      '/catalog',
     );
   });
 
   it('збирає лише змінені фільтри', () => {
-    expect(
-      catalogUrl({
-        query: 'cats',
-        page: 2,
-        sort: 'date',
-        type: 'Photograph',
-        hasImage: true,
-      }),
-    ).toBe('catalog.html?q=cats&page=2&sort=date&type=Photograph&hasImage=1');
+    expect(catalogPath(full)).toBe('/catalog?q=cats&page=2&sort=date&type=Photograph&hasImage=1');
   });
 });
 
-describe('artworkUrl', () => {
-  it('додає лише id, якщо фільтрів немає', () => {
-    expect(artworkUrl(42)).toBe('artwork.html?id=42');
+describe('artworkPath', () => {
+  it('повертає лише шлях, якщо стану каталогу немає', () => {
+    expect(artworkPath(42)).toBe('/artwork/42');
   });
 
   it('прокидає стан каталогу, щоб можна було повернутися', () => {
-    expect(
-      artworkUrl(42, {
-        query: 'cats',
-        page: 2,
-        sort: 'date',
-        type: 'Photograph',
-        hasImage: true,
-      }),
-    ).toBe('artwork.html?q=cats&page=2&sort=date&type=Photograph&hasImage=1&id=42');
-  });
-
-  it('ігнорує id при розборі стану каталогу', () => {
-    expect(parseCatalogState('id=42&q=cats&page=2')).toEqual({
-      query: 'cats',
-      page: 2,
-      sort: 'title',
-      type: '',
-      hasImage: false,
-    });
+    expect(artworkPath(42, full)).toBe(
+      '/artwork/42?q=cats&page=2&sort=date&type=Photograph&hasImage=1',
+    );
   });
 });

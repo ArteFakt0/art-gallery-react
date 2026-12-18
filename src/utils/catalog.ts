@@ -9,8 +9,7 @@ export interface CatalogState {
   hasImage: boolean;
 }
 
-export function parseCatalogState(search: string): CatalogState {
-  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+export function parseCatalogState(params: URLSearchParams): CatalogState {
   const page = Number(params.get('page') ?? '1');
   const sortParam = params.get('sort');
   const typeParam = params.get('type');
@@ -34,13 +33,12 @@ export function catalogSearch(state: CatalogState): string {
   return params.toString();
 }
 
-export function catalogUrl(state: CatalogState): string {
+export function catalogPath(state: CatalogState): string {
   const search = catalogSearch(state);
-  return search ? `catalog.html?${search}` : 'catalog.html';
+  return search ? `/catalog?${search}` : '/catalog';
 }
 
-export function artworkUrl(id: number, state?: CatalogState): string {
-  const params = new URLSearchParams(state ? catalogSearch(state) : '');
-  params.set('id', String(id));
-  return `artwork.html?${params}`;
+export function artworkPath(id: number, state?: CatalogState): string {
+  const search = state ? catalogSearch(state) : '';
+  return search ? `/artwork/${id}?${search}` : `/artwork/${id}`;
 }
